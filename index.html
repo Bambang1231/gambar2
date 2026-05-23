@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kasir Warung Modern</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Left Side: Product Management & Grid */
+        .main-content {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Right Side: Sidebar Cart */
+        .sidebar {
+            flex: 1;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 100px);
+            position: sticky;
+            top: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+        }
+
+        .btn {
+            background-color: #3b82f6;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        /* Product Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .product-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            background-color: #f1f5f9;
+            margin-bottom: 10px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .product-price {
+            color: #10b981;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .product-stock {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Cart Styles */
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .cart-item-price {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .qty-btn {
+            background: #e2e8f0;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cart-summary {
+            border-top: 2px solid #e2e8f0;
+            padding-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .summary-total {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 5px;
+            padding-top: 5px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        .config-section {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        /* Modal / Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                position: static;
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Sistem Kasir Pintar & Integrasi Google Sheets</h1>
+    </header>
+
+    <div class="container">
+        <!-- Bagian Kiri: Manajemen & Katalog Produk -->
+        <div class="main-content">
+            
+            <!-- Form Tambah Produk -->
+            <div class="card">
+                <div class="card-title">Tambah Produk Baru</div>
+                <form id="productForm" onsubmit="saveProduct(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="prodName">Nama Produk</label>
+                            <input type="text" id="prodName" required placeholder="Contoh: Kopi Susu">
+                        </div>
+                        <div class="form-group">
+                            <label for="prodPrice">Harga Jual (Rp)</label>
+                            <input type="number" id="prodPrice" required placeholder="Contoh: 15000">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="prodStock">Stok Awal</label>
+                            <input type="number" id="prodStock" required placeholder="Contoh: 50">
+                        </div>
+                        <div class="form-group">
+                            <label for="prodImage">Gambar Produk</label>
+                            <input type="file" id="prodImage" accept="image/*">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Simpan ke Katalog</button>
+                </form>
+            </div>
+
+            <!-- Katalog Produk -->
+            <div class="card" style="flex: 1;">
+                <div class="card-title">Katalog Produk</div>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Produk otomatis muncul di sini -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian Kanan: Keranjang Belanja / Transaksi -->
+        <div class="sidebar">
+            <div class="card-title">Keranjang Belanja</div>
+            
+            <!-- Konfigurasi Deployment Web App Google Sheets -->
+            <div class="config-section">
+                <label for="scriptUrl" style="font-size: 11px; font-weight: bold;">URL Web App Google Apps Script:</label>
+                <input type="text" id="scriptUrl" placeholder="Paste URL Web App di sini setelah Deploy" style="padding: 6px; font-size: 12px;">
+                <p style="color: #64748b; margin-top: 4px; font-size: 11px;">*Kosongkan jika hanya ingin simulasi lokal.</p>
+            </div>
+
+            <!-- List Item di Keranjang -->
+            <div class="cart-items" id="cartItems">
+                <!-- Item keranjang otomatis muncul di sini -->
+                <p style="text-align: center; color: #94a3b8; margin-top: 30px;">Keranjang kosong</p>
+            </div>
+
+            <!-- Ringkasan Pembayaran -->
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotalVal">Rp 0</span>
+                </div>
+                <div class="summary-row">
+                    <label for="cashAmount" style="margin: 0; align-self: center;">Tunai / Bayar</label>
+                    <input type="number" id="cashAmount" oninput="calculateChange()" placeholder="0" style="width: 130px; padding: 6px;">
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span id="totalVal">Rp 0</span>
+                </div>
+                <div class="summary-row" style="color: #ef4444; font-weight: 600;">
+                    <span>Kembalian</span>
+                    <span id="changeVal">Rp 0</span>
+                </div>
+            </div>
+
+            <button class="btn btn-success" id="btnCheckout" onclick="submitTransaction()">Selesaikan & Kirim Transaksi</button>
+            <button class="btn btn-danger" style="margin-top: 8px; padding: 6px;" onclick="clearCart()">Kosongkan Keranjang</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Notifikasi</div>
+
+    <script>
+        // Data internal
+        let products = [
+            { id: 1, name: "Ayam Goreng Krispi", price: 15000, stock: 20, image: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=200&auto=format&fit=crop&q=60" },
+            { id: 2, name: "Es Teh Manis", price: 5000, stock: 50, image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=200&auto=format&fit=crop&q=60" }
+        ];
+        
+        let cart = [];
+
+        // Inisialisasi awal
+        window.onload = function() {
+            // Load dari local storage jika ada
+            if(localStorage.getItem('kasir_products')) {
+                products = JSON.parse(localStorage.getItem('kasir_products'));
+            }
+            if(localStorage.getItem('script_url')) {
+                document.getElementById('scriptUrl').value = localStorage.getItem('script_url');
+            }
+            renderProducts();
+            renderCart();
+        };
+
+        // Render daftar produk ke grid
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            products.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'product-item';
+                item.onclick = () => addToCart(p.id);
+                
+                item.innerHTML = `
+                    <img src="${p.image || 'https://via.placeholder.com/150'}" class="product-img" alt="${p.name}">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">Rp ${p.price.toLocaleString('id-ID')}</div>
+                    <div class="product-stock">Stok: ${p.stock}</div>
+                `;
+                grid.appendChild(item);
+            });
+            localStorage.setItem('kasir_products', JSON.stringify(products));
+        }
+
+        // Tambah produk baru dari form
+        function saveProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('prodName').value;
+            const price = parseInt(document.getElementById('prodPrice').value);
+            const stock = parseInt(document.getElementById('prodStock').value);
+            const imageFile = document.getElementById('prodImage').files[0];
+
+            const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    products.push({ id: newId, name, price, stock, image: event.target.result });
+                    completeProductSave();
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                products.push({ id: newId, name, price, stock, image: '' });
+                completeProductSave();
+            }
+        }
+
+        function completeProductSave() {
+            renderProducts();
+            document.getElementById('productForm').reset();
+            showToast("Produk berhasil ditambahkan ke katalog!");
+        }
+
+        // Fungsi Keranjang Belanja
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            if (!product || product.stock <= 0) {
+                showToast("Stok produk habis!");
+                return;
+            }
+
+            const cartItem = cart.find(item => item.id === id);
+            if (cartItem) {
+                if (cartItem.qty >= product.stock) {
+                    showToast("Tidak bisa melebihi stok yang tersedia!");
+                    return;
+                }
+                cartItem.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            renderCart();
+        }
+
+        function updateQty(id, delta) {
+            const cartItem = cart.find(item => item.id === id);
+            const product = products.find(p => p.id === id);
+            
+            if (!cartItem) return;
+
+            cartItem.qty += delta;
+            if (cartItem.qty > product.stock) {
+                showToast("Stok tidak mencukupi!");
+                cartItem.qty = product.stock;
+            }
+            if (cartItem.qty <= 0) {
+                cart = cart.filter(item => item.id !== id);
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #94a3b8; margin-top: 30px;">Keranjang kosong</p>';
+                document.getElementById('subtotalVal').innerText = "Rp 0";
+                document.getElementById('totalVal').innerText = "Rp 0";
+                calculateChange();
+                return;
+            }
+
+            container.innerHTML = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                subtotal += item.price * item.qty;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div class="cart-item-details">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">Rp ${item.price.toLocaleString('id-ID')} x ${item.qty}</div>
+                        <div class="cart-item-qty">
+                            <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                    <div style="font-weight:600;">Rp ${(item.price * item.qty).toLocaleString('id-ID')}</div>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('subtotalVal').innerText = "Rp " + subtotal.toLocaleString('id-ID');
+            document.getElementById('totalVal').innerText = "Rp " + subtotal.toLocaleString('id-ID');
+            calculateChange();
+        }
+
+        function calculateChange() {
+            const totalText = document.getElementById('totalVal').innerText.replace(/[^0-9]/g, '');
+            const total = parseInt(totalText) || 0;
+            const cash = parseInt(document.getElementById('cashAmount').value) || 0;
+            const change = cash - total;
+
+            const changeVal = document.getElementById('changeVal');
+            if(change >= 0) {
+                changeVal.innerText = "Rp " + change.toLocaleString('id-ID');
+                changeVal.style.color = "#10b981";
+            } else {
+                changeVal.innerText = "Rp 0";
+                changeVal.style.color = "#ef4444";
+            }
+        }
+
+        // Kirim Transaksi ke Google Sheets via Web App API
+        function submitTransaction() {
+            if (cart.length === 0) {
+                showToast("Keranjang Anda masih kosong!");
+                return;
+            }
+
+            const totalText = document.getElementById('totalVal').innerText.replace(/[^0-9]/g, '');
+            const total = parseInt(totalText) || 0;
+            const cash = parseInt(document.getElementById('cashAmount').value) || 0;
+
+            if (cash < total) {
+                showToast("Pembayaran tunai kurang!");
+                return;
+            }
+
+            const scriptUrl = document.getElementById('scriptUrl').value.trim();
+            localStorage.setItem('script_url', scriptUrl);
+
+            // Bangun string item yang dibeli
+            const itemDetails = cart.map(item => `${item.name} (${item.qty}x)`).join(', ');
+            
+            // Siapkan payload data
+            const transactionData = {
+                id_transaksi: "TRX-" + Date.now(),
+                item: itemDetails,
+                total: total,
+                bayar: cash,
+                kembalian: cash - total
+            };
+
+            // Kurangi stok produk lokal
+            cart.forEach(item => {
+                const prod = products.find(p => p.id === item.id);
+                if(prod) prod.stock -= item.qty;
+            });
+            renderProducts();
+
+            // Jika URL Script tidak diisi, jalankan secara offline lokal saja
+            if (!scriptUrl) {
+                showToast("Transaksi Berhasil (Mode Offline/Lokal saja)!");
+                cart = [];
+                renderCart();
+                document.getElementById('cashAmount').value = '';
+                return;
+            }
+
+            // Kirim data ke Google Sheets App Script via fetch JSONP/POST cross-origin bypass
+            // Menggunakan metode fetch dengan mode no-cors jika redirect bermasalah atau structured webapp URL
+            document.getElementById('btnCheckout').innerText = "Mengirim...";
+            document.getElementById('btnCheckout').disabled = true;
+
+            fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors', // Penting untuk menghindari batasan CORS Google App Script standard
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(transactionData)
+            })
+            .then(() => {
+                showToast("Transaksi berhasil dicatat ke Google Sheets!");
+                cart = [];
+                renderCart();
+                document.getElementById('cashAmount').value = '';
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                showToast("Gagal mengirim data, periksa koneksi/URL script.");
+            })
+            .finally(() => {
+                document.getElementById('btnCheckout').innerText = "Selesaikan & Kirim Transaksi";
+                document.getElementById('btnCheckout').disabled = false;
+            });
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 3500);
+        }
+    </script>
+</body>
+</html>
